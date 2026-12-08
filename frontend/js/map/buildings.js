@@ -28,8 +28,10 @@ async function addLayers(map) {
   if (!res.ok) throw new Error(`Could not load ${DATA_PATHS.buildings} (${res.status})`);
   const data = await res.json();
   if (map.getSource(SOURCE)) return;
-  // On top of our data layers, under the labels.
-  const before = firstLabelLayer(map);
+  // On top of our flat data layers, under the labels, and under
+  // the 3D columns (a flat layer drawn after them would show
+  // through the columns).
+  const before = map.getLayer('gi-hexes-columns') ? 'gi-hexes-columns' : firstLabelLayer(map);
   const visibility = wanted ? 'visible' : 'none';
   map.addSource(SOURCE, { type: 'geojson', data });
   map.addLayer({
