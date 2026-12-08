@@ -15,14 +15,14 @@ import { isOrthoOn, setOrthoBasemap } from './basemap.js';
  */
 export function initMapControls(map) {
   // ---------- Home ----------
-  // Fly back to the starting view (centre and zoom from config.js).
+  // Fly back to the starting view (centre, zoom and tilt from config.js).
   document.getElementById('btn-home')
     .addEventListener('click', () => {
       map.flyTo({
         center: MAP_CONFIG.center,
         zoom: MAP_CONFIG.zoom,
-        bearing: 0,
-        pitch: 0,
+        bearing: MAP_CONFIG.bearing,
+        pitch: MAP_CONFIG.pitch,
       });
     });
 
