@@ -236,6 +236,14 @@
               </button>
             </span>
           </label>
+
+          <!-- How to use the 3D map (text changes with the zoom, main.js) -->
+          <p class="hint-3d" id="hint-3d">
+            <svg class="hint-3d__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L18.6 8 12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.4V9.7Zm8 10v-6.6l6-3.4v6.6l-6 3.4Z" fill="currentColor"/>
+            </svg>
+            <span id="hint-3d-text" data-i18n="hint3d.overview">Click an area or zoom in to see its buildings in 3D, coloured by their score. Right-drag (or Ctrl + drag) to turn and tilt the map.</span>
+          </p>
         </section>
       </div>
 
@@ -350,6 +358,18 @@
               <span class="layer-row__name" data-i18n="layers.boundaries">Microzone boundaries</span>
               <button class="eye-btn" type="button" data-layer="boundaries" aria-pressed="false"
                 aria-label="Show or hide microzone boundaries" data-i18n-attr="aria-label:layers.boundaries">
+                <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
+              </button>
+            </div>
+
+            <!-- Existing trees: glTF trees on hexagons with 30 %+ tree cover, on by default -->
+            <div class="layer-row">
+              <span class="layer-row__icon">
+                <img src="assets/icons/tree.svg" width="14" height="14" alt="">
+              </span>
+              <span class="layer-row__name" data-i18n="layers.trees">Existing tree cover (30 %+)</span>
+              <button class="eye-btn" type="button" data-layer="trees" aria-pressed="true"
+                aria-label="Show or hide existing tree cover" data-i18n-attr="aria-label:layers.trees">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
