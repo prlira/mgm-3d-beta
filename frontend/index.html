@@ -559,6 +559,16 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
   <!-- Our app (ES module, needs a local server to run) -->
+  <!-- three.js, only for the glTF trees (js/map/trees-gltf.js).
+       The import map lets our modules write `import 'three'`. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 

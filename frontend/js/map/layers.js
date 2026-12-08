@@ -8,12 +8,13 @@
 // keeps up while a slider is being dragged (~3,000 hexes at r10).
 // =============================================================
 
-import { SCORE_CLASSES, HEX_OPACITY, RES } from '../config.js';
+import { SCORE_CLASSES, HEX_OPACITY, RES, COLUMNS_3D, DETAIL_3D } from '../config.js';
 
 const SOURCE = 'gi-hexes';
 const FILL = 'gi-hexes-fill';
 const OUTLINE = 'gi-hexes-outline';
 const SELECTED = 'gi-hexes-selected';
+const COLUMNS = 'gi-hexes-columns'; // 3D: hexes extruded by priority score
 const VACANT = 'gi-hexes-vacant';
 const BOUNDARY_SOURCE = 'microzones';
 const BOUNDARY_LAYER = 'microzones-line';
@@ -30,6 +31,65 @@ function colourBy(key, classes = SCORE_CLASSES) {
     '#e6e6e6',
   ];
 }
+
+// ---------- 3D priority columns ----------
+// Height = the overall priority score, in the same 5 classes as the
+// colours ('step' with the SCORE_CLASSES breaks). Colour = the layer
+// chosen in the Map layers panel. So with the default layer both
+// show the score twice (redundant, easy to read), and with e.g.
+// "Surface temperature" the map shows two things at once:
+// how urgent (height) and why (colour).
+const score = ['feature-state', 'score'];
+const columnHeight = [
+  'case',
+  ['==', ['typeof', score], 'number'],
+  ['step', score, COLUMNS_3D.heights[0],
+    ...SCORE_CLASSES.slice(1).flatMap((c, i) => [c.from, COLUMNS_3D.heights[i + 1]])],
+  0,
+];
+
+// Only hexes where people live or work get a column: nature-based
+// solutions there help people. Fields, forest and water stay flat.
+// (A filter can only read GeoJSON properties, not feature state.)
+export const hasPeople = (p) => (p.raw_residents ?? 0) + (p.raw_day_people ?? 0) > 0;
+const peopleFilter = ['>',
+  ['+', ['coalesce', ['get', 'raw_residents'], 0], ['coalesce', ['get', 'raw_day_people'], 0]],
+  0];
+
+// Height of one hex's column in metres (same rule as the
+// expression above), for things placed on top of it.
+export function columnHeightOf(hex) {
+  if (!hasPeople(hex.props) || typeof hex.score !== 'number') return 0;
+  const i = SCORE_CLASSES.findLastIndex((c) => hex.score >= c.from);
+  return COLUMNS_3D.heights[Math.max(i, 0)];
+}
+
+// In the detail view the hexes become a light tint, so the coloured
+// buildings stand out against them.
+const fillOpacity = (opacity) => ['interpolate', ['linear'], ['zoom'],
+  DETAIL_3D.zoom - 0.7, opacity, DETAIL_3D.zoom, opacity * 0.35];
+
+// The values of every hex (as in feature state), and the colour
+// layer shown now, so the glTF buildings can be painted the same.
+const values = new Map();
+let keyNow = 'score';
+let classesNow = SCORE_CLASSES;
+
+/** The colour a hex has on the map now (same rule as colourBy). */
+export function hexColour(h3) {
+  const v = values.get(h3)?.[keyNow];
+  if (typeof v !== 'number') return '#e6e6e6';
+  return classesNow.findLast((c) => v >= c.from)?.color ?? classesNow[0].color;
+}
+
+// The colour shown now, and the selected hex (drawn dark).
+let colourNow = colourBy('score');
+let selectedNow = '';
+const columnColour = () => [
+  'case',
+  ['==', ['get', 'h3_index'], selectedNow], '#3A3A3A',
+  colourNow,
+];
 
 // "Brownfields and vacant land" overlay: hexes where at least 5 %
 // is brownfield or vacant land / construction site.
@@ -74,7 +134,7 @@ export function addHexLayer(map, geojson, onClick) {
     source: SOURCE,
     paint: {
       'fill-color': colourBy('score'),
-      'fill-opacity': HEX_OPACITY,
+      'fill-opacity': fillOpacity(HEX_OPACITY),
     },
   }, before);
 
@@ -124,12 +184,41 @@ export function addHexLayer(map, geojson, onClick) {
     paint: { 'line-color': '#3A3A3A', 'line-width': 2.5 },
   }, before);
 
-  map.on('click', FILL, (e) => {
-    const id = e.features?.[0]?.properties?.h3_index;
+  // 3D priority columns, on top of the flat layers.
+  map.addLayer({
+    id: COLUMNS,
+    type: 'fill-extrusion',
+    source: SOURCE,
+    filter: peopleFilter,
+    paint: {
+      'fill-extrusion-color': columnColour(),
+      // Columns sink into the ground as you zoom in to the detail
+      // view, where the 3D buildings take over (map/buildings-gltf.js).
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'],
+        DETAIL_3D.zoom - 0.7, columnHeight, DETAIL_3D.zoom, 0],
+      'fill-extrusion-base': 0,
+      // Nearly solid (not linked to the opacity slider): see-through
+      // columns show their back walls and become hard to read.
+      'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'],
+        DETAIL_3D.zoom - 0.7, COLUMNS_3D.opacity, DETAIL_3D.zoom, 0],
+      // Darker sides: MapLibre shades the walls by the light
+      // direction, so each column reads as a solid.
+      'fill-extrusion-vertical-gradient': true,
+    },
+  }, before);
+
+  // A click on a column must pick that column, not the flat hex
+  // behind it on the ground: ask for the topmost feature.
+  const clickable = [COLUMNS, FILL];
+  map.on('click', (e) => {
+    const f = map.queryRenderedFeatures(e.point, { layers: clickable.filter((l) => map.getLayer(l)) })[0];
+    const id = f?.properties?.h3_index;
     if (id) onClick(id);
   });
-  map.on('mouseenter', FILL, () => { map.getCanvas().style.cursor = 'pointer'; });
-  map.on('mouseleave', FILL, () => { map.getCanvas().style.cursor = ''; });
+  clickable.forEach((layer) => {
+    map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+  });
 }
 
 /**
@@ -141,17 +230,16 @@ export function addHexLayer(map, geojson, onClick) {
 export function updateHexValues(map, hexes) {
   if (!map.getSource(SOURCE)) return;
   for (const h of hexes) {
-    map.setFeatureState(
-      { source: SOURCE, id: h.id },
-      {
-        score: h.score, he: h.dims.he, v: h.dims.v, gd: h.dims.gd, feas: h.dims.feas,
-        lst: h.props.raw_lst_copernicus, // Surface temperature (Landsat), °C
-        night: h.props.mu_heatwave_tmin, // Night-time heat (raw 0–1 membership)
-        sealing: h.props.raw_sealing,    // Sealed ground, share 0–1
-        veg: h.props.raw_vegetation_share, // Green vegetation (NDVI), share 0–1
-        reports: h.props.val_perceived_heat, // Residents' heat reports, 0–1 or null (grey)
-      },
-    );
+    const v = {
+      score: h.score, he: h.dims.he, v: h.dims.v, gd: h.dims.gd, feas: h.dims.feas,
+      lst: h.props.raw_lst_copernicus, // Surface temperature (Landsat), °C
+      night: h.props.mu_heatwave_tmin, // Night-time heat (raw 0–1 membership)
+      sealing: h.props.raw_sealing,    // Sealed ground, share 0–1
+      veg: h.props.raw_vegetation_share, // Green vegetation (NDVI), share 0–1
+      reports: h.props.val_perceived_heat, // Residents' heat reports, 0–1 or null (grey)
+    };
+    values.set(h.id, v);
+    map.setFeatureState({ source: SOURCE, id: h.id }, v);
   }
 }
 
@@ -160,12 +248,16 @@ export function updateHexValues(map, hexes) {
  * config.js), with that layer's colour classes when it has its own.
  */
 export function setColourKey(map, key, classes) {
-  if (map.getLayer(FILL)) map.setPaintProperty(FILL, 'fill-color', colourBy(key, classes));
+  colourNow = colourBy(key, classes);
+  keyNow = key;
+  classesNow = classes ?? SCORE_CLASSES;
+  if (map.getLayer(FILL)) map.setPaintProperty(FILL, 'fill-color', colourNow);
+  if (map.getLayer(COLUMNS)) map.setPaintProperty(COLUMNS, 'fill-extrusion-color', columnColour());
 }
 
 /** Opacity of the hexagon colours, 0–1. */
 export function setHexOpacity(map, opacity) {
-  if (map.getLayer(FILL)) map.setPaintProperty(FILL, 'fill-opacity', opacity);
+  if (map.getLayer(FILL)) map.setPaintProperty(FILL, 'fill-opacity', fillOpacity(opacity));
 }
 
 /** Outline one hex (or none with null). */
@@ -173,11 +265,13 @@ export function highlightHex(map, h3) {
   if (map.getLayer(SELECTED)) {
     map.setFilter(SELECTED, ['==', ['get', 'h3_index'], h3 ?? '']);
   }
+  selectedNow = h3 ?? '';
+  if (map.getLayer(COLUMNS)) map.setPaintProperty(COLUMNS, 'fill-extrusion-color', columnColour());
 }
 
-/** Show or hide all hexagons (fill, outline and selection). */
+/** Show or hide all hexagons (fill, outline, selection and 3D columns). */
 export function setHexesVisible(map, visible) {
-  [FILL, OUTLINE, SELECTED].forEach((id) => {
+  [FILL, OUTLINE, SELECTED, COLUMNS].forEach((id) => {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
   });
 }
