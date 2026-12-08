@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,8 +13,17 @@
   <link rel="alternate" hreflang="cs" href="cz/">
   <link rel="alternate" hreflang="x-default" href="./">
 
-  <meta name="description" content="Interactive map showing where green improvements in Olomouc would best reduce heat stress." data-i18n-attr="content:meta.description">
+  <meta name="description"
+    content="Interactive map showing where green improvements in Olomouc would best reduce heat stress."
+    data-i18n-attr="content:meta.description">
 
+  <!-- Analytics -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDTRBTL6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+  </script>
   <!-- Geist font (used throughout the design) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +50,7 @@
   <link rel="stylesheet" href="css/components/ask-ai.css">
   <link rel="stylesheet" href="css/components/about.css">
 </head>
+
 <body>
   <!-- =========================================================
        Loader screen: covers the page until the map is ready
@@ -62,7 +73,7 @@
       <header class="card app-header">
         <img class="app-header__logo" src="assets/img/logo.png" alt="More Green, Moravia">
         <button class="lang-switch" id="lang-switch" type="button" aria-label="Switch to Czech"
-                data-i18n-attr="aria-label:lang.switch,title:lang.switch">
+          data-i18n-attr="aria-label:lang.switch,title:lang.switch">
           <img src="assets/icons/language.svg" width="16" height="16" alt="">
           <span data-i18n="lang.code">EN</span>
         </button>
@@ -75,13 +86,15 @@
         <section class="card-group__section intro" aria-labelledby="intro-title">
           <div class="section-head">
             <div class="section-head__row">
-              <h2 class="section-title" id="intro-title" data-i18n="intro.title">Your city, your plan, your priorities</h2>
+              <h2 class="section-title" id="intro-title" data-i18n="intro.title">Your city, your plan, your priorities
+              </h2>
               <button class="icon-btn" id="about-open" type="button" aria-haspopup="dialog" aria-controls="about-dialog"
-                      aria-label="About this tool" data-i18n-attr="aria-label:intro.about,title:intro.about">
+                aria-label="About this tool" data-i18n-attr="aria-label:intro.about,title:intro.about">
                 <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
               </button>
             </div>
-            <p class="section-desc" data-i18n="intro.text">Choose what matters most. We'll show where green improvements in Olomouc would best reduce heat stress for the people most affected.</p>
+            <p class="section-desc" data-i18n="intro.text">Choose what matters most. We'll show where green improvements
+              in Olomouc would best reduce heat stress for the people most affected.</p>
           </div>
         </section>
 
@@ -90,37 +103,43 @@
         <section class="card-group__section presets" aria-label="Presets" data-i18n-attr="aria-label:presets.label">
           <div class="preset-grid" id="preset-grid">
             <button class="preset" type="button" data-preset="balance" aria-pressed="true">
-              <span class="preset__icon"><img src="assets/icons/preset-balance.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/preset-balance.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.balance.title">Balance</span>
               </span>
             </button>
             <button class="preset" type="button" data-preset="cool-street" aria-pressed="false">
-              <span class="preset__icon"><img src="assets/icons/preset-cool-street.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/preset-cool-street.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.cool-street.title">Cool streets</span>
               </span>
             </button>
             <button class="preset" type="button" data-preset="protect-vulnerable" aria-pressed="false">
-              <span class="preset__icon"><img src="assets/icons/factor-vulnerable.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/factor-vulnerable.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.protect-vulnerable.title">Protect vulnerable</span>
               </span>
             </button>
             <button class="preset" type="button" data-preset="pocket-parks" aria-pressed="false">
-              <span class="preset__icon"><img src="assets/icons/preset-pocket-parks.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/preset-pocket-parks.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.pocket-parks.title">Pocket parks</span>
               </span>
             </button>
             <button class="preset" type="button" data-preset="quick-wins" aria-pressed="false">
-              <span class="preset__icon"><img src="assets/icons/preset-quick-wins.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/preset-quick-wins.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.quick-wins.title">Quick wins</span>
               </span>
             </button>
             <button class="preset" type="button" data-preset="green-roofs" aria-pressed="false" aria-disabled="true">
-              <span class="preset__icon"><img src="assets/icons/preset-green-roofs.svg" width="16" height="16" alt=""></span>
+              <span class="preset__icon"><img src="assets/icons/preset-green-roofs.svg" width="16" height="16"
+                  alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.green-roofs.title">Green roofs</span>
                 <span class="preset__badge" data-i18n="preset.badge">Limited data</span>
@@ -149,7 +168,8 @@
                 <span data-i18n="weights.reset">Reset</span>
               </button>
             </div>
-            <p class="section-desc" data-i18n="weights.desc">Set how important each factor is. Higher weights give that factor more influence on the final score.</p>
+            <p class="section-desc" data-i18n="weights.desc">Set how important each factor is. Higher weights give that
+              factor more influence on the final score.</p>
           </div>
 
           <div class="weight-list">
@@ -159,7 +179,8 @@
                   <img src="assets/icons/factor-heat.svg" width="18" height="18" alt="">
                   <span data-i18n="factor.he">Heat &amp; people exposed</span>
                   <button class="weight__info" type="button" data-info="factor.he.info"
-                          aria-label="Hot areas where many people live. Heat combines satellite surface temperature (45%, Landsat, summer 2026), night-time heatwave temperature (30%), neighbourhood surface temperature (15%) and daytime heatwave maximum (10%). Surface temperature shows which places heat up most; warm nights matter most for health." data-i18n-attr="aria-label:factor.he.info">
+                    aria-label="Hot areas where many people live. Heat combines satellite surface temperature (45%, Landsat, summer 2026), night-time heatwave temperature (30%), neighbourhood surface temperature (15%) and daytime heatwave maximum (10%). Surface temperature shows which places heat up most; warm nights matter most for health."
+                    data-i18n-attr="aria-label:factor.he.info">
                     <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
                   </button>
                 </label>
@@ -174,7 +195,8 @@
                   <img src="assets/icons/factor-vulnerable.svg" width="18" height="18" alt="">
                   <span data-i18n="factor.v">Vulnerable groups</span>
                   <button class="weight__info" type="button" data-info="factor.v.info"
-                          aria-label="Older residents (65+, especially 75+), young children, schools, kindergartens and doctors." data-i18n-attr="aria-label:factor.v.info">
+                    aria-label="Older residents (65+, especially 75+), young children, schools, kindergartens and doctors."
+                    data-i18n-attr="aria-label:factor.v.info">
                     <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
                   </button>
                 </label>
@@ -189,7 +211,8 @@
                   <img src="assets/icons/factor-green-deficit.svg" width="18" height="18" alt="">
                   <span data-i18n="factor.gd">Lack of green</span>
                   <button class="weight__info" type="button" data-info="factor.gd.info"
-                          aria-label="Little vegetation, tree cover or accessible green space (parks, forests, meadows), a lot of sealed ground (roofs, asphalt, concrete), or a long walk to the nearest green area. Vegetation includes courtyard and street trees seen by satellite in summer 2026." data-i18n-attr="aria-label:factor.gd.info">
+                    aria-label="Little vegetation, tree cover or accessible green space (parks, forests, meadows), a lot of sealed ground (roofs, asphalt, concrete), or a long walk to the nearest green area. Vegetation includes courtyard and street trees seen by satellite in summer 2026."
+                    data-i18n-attr="aria-label:factor.gd.info">
                     <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
                   </button>
                 </label>
@@ -207,7 +230,8 @@
             <span class="switch__text">
               <span class="switch__label" data-i18n="toggle.label">Only show places we can build</span>
               <button class="weight__info" type="button" data-info="toggle.help"
-                      aria-label="Limits results to areas with brownfields, vacant land, public buildings, under-used car parks, cycle routes or suitable streets. Railways, main roads and water are left out." data-i18n-attr="aria-label:toggle.help">
+                aria-label="Limits results to areas with brownfields, vacant land, public buildings, under-used car parks, cycle routes or suitable streets. Railways, main roads and water are left out."
+                data-i18n-attr="aria-label:toggle.help">
                 <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
               </button>
             </span>
@@ -219,7 +243,8 @@
       <section class="card ranking" aria-labelledby="ranking-title">
         <div class="section-head">
           <h2 class="section-title" id="ranking-title" data-i18n="ranking.title">Where to act first</h2>
-          <p class="section-desc" data-i18n="ranking.desc">Areas with the highest need for green improvements, based on your priorities.</p>
+          <p class="section-desc" data-i18n="ranking.desc">Areas with the highest need for green improvements, based on
+            your priorities.</p>
         </div>
 
         <ol class="ranking-list" id="ranking-list">
@@ -234,16 +259,17 @@
          ======================================================= -->
     <main class="map-frame">
       <!-- Map container: MapLibre draws the map inside this element. -->
-      <div class="map" id="map" aria-label="Map of green infrastructure need in Olomouc" data-i18n-attr="aria-label:map.label"></div>
+      <div class="map" id="map" aria-label="Map of green infrastructure need in Olomouc"
+        data-i18n-attr="aria-label:map.label"></div>
 
       <!-- Search bar (top left) -->
       <form class="map-overlay map-search" id="map-search" role="search">
         <img src="assets/icons/search.svg" width="16" height="16" alt="">
-        <label class="visually-hidden" for="search-input" data-i18n="search.placeholder">Search a neighbourhood or street in Olomouc</label>
+        <label class="visually-hidden" for="search-input" data-i18n="search.placeholder">Search a neighbourhood or
+          street in Olomouc</label>
         <input id="search-input" type="search" placeholder="Search a neighbourhood or street in Olomouc"
-               data-i18n-attr="placeholder:search.placeholder"
-               autocomplete="off" role="combobox" aria-autocomplete="list"
-               aria-expanded="false" aria-controls="search-results">
+          data-i18n-attr="placeholder:search.placeholder" autocomplete="off" role="combobox" aria-autocomplete="list"
+          aria-expanded="false" aria-controls="search-results">
 
         <!-- Suggestions (filled by search.js) -->
         <ul class="search-results" id="search-results" role="listbox" hidden></ul>
@@ -251,8 +277,8 @@
 
       <!-- Map layers + legend (bottom left) -->
       <div class="map-overlay map-layers">
-        <button class="map-layers__toggle" id="layers-toggle" type="button"
-                aria-expanded="true" aria-controls="layers-body">
+        <button class="map-layers__toggle" id="layers-toggle" type="button" aria-expanded="true"
+          aria-controls="layers-body">
           <span class="map-layers__title">
             <img src="assets/icons/layers.svg" width="16" height="16" alt="">
             <span data-i18n="layers.title">Map layers</span>
@@ -267,7 +293,7 @@
                on top with its legend and opacity slider; the other
                views are listed under it. -->
           <div class="layer-group" role="group" aria-label="Colour the map by"
-               data-i18n-attr="aria-label:layers.colourBy">
+            data-i18n-attr="aria-label:layers.colourBy">
             <div class="layer-current">
               <div id="layer-current-row"></div>
 
@@ -302,9 +328,8 @@
             <div class="layer-row">
               <span class="layer-row__icon layer-row__icon--outline" aria-hidden="true"></span>
               <span class="layer-row__name" data-i18n="layers.vacant">Brownfields and vacant land</span>
-              <button class="eye-btn" type="button" data-layer="vacant"
-                      aria-pressed="false" aria-label="Show or hide brownfields and vacant land"
-                      data-i18n-attr="aria-label:layers.vacant">
+              <button class="eye-btn" type="button" data-layer="vacant" aria-pressed="false"
+                aria-label="Show or hide brownfields and vacant land" data-i18n-attr="aria-label:layers.vacant">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -313,9 +338,8 @@
             <div class="layer-row">
               <span class="layer-row__icon layer-row__icon--public" aria-hidden="true"></span>
               <span class="layer-row__name" data-i18n="layers.public">Public buildings</span>
-              <button class="eye-btn" type="button" data-layer="public"
-                      aria-pressed="false" aria-label="Public buildings"
-                      data-i18n-attr="aria-label:layers.public">
+              <button class="eye-btn" type="button" data-layer="public" aria-pressed="false"
+                aria-label="Public buildings" data-i18n-attr="aria-label:layers.public">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -324,9 +348,8 @@
             <div class="layer-row" id="boundary-row" hidden>
               <span class="layer-row__icon layer-row__icon--dashed" aria-hidden="true"></span>
               <span class="layer-row__name" data-i18n="layers.boundaries">Microzone boundaries</span>
-              <button class="eye-btn" type="button" data-layer="boundaries"
-                      aria-pressed="false" aria-label="Show or hide microzone boundaries"
-                      data-i18n-attr="aria-label:layers.boundaries">
+              <button class="eye-btn" type="button" data-layer="boundaries" aria-pressed="false"
+                aria-label="Show or hide microzone boundaries" data-i18n-attr="aria-label:layers.boundaries">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -337,9 +360,8 @@
                 <img src="assets/icons/rectangle.svg" width="10" height="10" alt="">
               </span>
               <span class="layer-row__name" data-i18n="layers.buildings">Building</span>
-              <button class="eye-btn" type="button" data-layer="buildings"
-                      aria-pressed="false" aria-label="Show or hide buildings"
-                      data-i18n-attr="aria-label:layers.buildings">
+              <button class="eye-btn" type="button" data-layer="buildings" aria-pressed="false"
+                aria-label="Show or hide buildings" data-i18n-attr="aria-label:layers.buildings">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -352,9 +374,8 @@
       <div class="map-overlay ai-layer-chip" id="ai-layer-chip" hidden>
         <img src="assets/icons/sparkles.svg" width="14" height="14" alt="">
         <span class="ai-layer-chip__title" id="ai-layer-title"></span>
-        <button class="ai-layer-chip__clear" id="ai-layer-clear" type="button"
-                aria-label="Remove from map" title="Remove from map"
-                data-i18n-attr="aria-label:askai.clearMap,title:askai.clearMap">
+        <button class="ai-layer-chip__clear" id="ai-layer-clear" type="button" aria-label="Remove from map"
+          title="Remove from map" data-i18n-attr="aria-label:askai.clearMap,title:askai.clearMap">
           <img src="assets/icons/close.svg" width="12" height="12" alt="">
         </button>
       </div>
@@ -366,7 +387,8 @@
             <h2 class="detail-card__title" id="detail-title"></h2>
             <p class="detail-card__hex" id="detail-hex"></p>
           </div>
-          <button class="detail-card__close" id="detail-close" type="button" aria-label="Close" data-i18n-attr="aria-label:detail.close">×</button>
+          <button class="detail-card__close" id="detail-close" type="button" aria-label="Close"
+            data-i18n-attr="aria-label:detail.close">×</button>
         </header>
 
         <div class="detail-card__score">
@@ -384,16 +406,22 @@
 
         <section class="detail-card__factors">
           <h3 class="section-title" data-i18n="detail.factorsTitle">What made up the score</h3>
-          <p class="section-desc" data-i18n="detail.factorsDesc">How this area scores on each factor (0 = low need, 100 = high need)</p>
+          <p class="section-desc" data-i18n="detail.factorsDesc">How this area scores on each factor (0 = low need, 100
+            = high need)</p>
           <ul class="factor-list" id="detail-factors"></ul>
           <!-- Shown only for mixed-resolution data (r10), see RES in config.js -->
-          <p class="detail-card__source" id="detail-res-note" data-i18n="detail.resNote" hidden>Heat, green space and space to build are measured per ~75 m area. People and vulnerable groups are measured per neighbourhood (~200 m), so neighbouring areas share those values.</p>
+          <p class="detail-card__source" id="detail-res-note" data-i18n="detail.resNote" hidden>Heat, green space and
+            space to build are measured per ~75 m area. People and vulnerable groups are measured per neighbourhood
+            (~200 m), so neighbouring areas share those values.</p>
         </section>
 
         <!-- Data sources, folded away until asked for. -->
         <details class="detail-card__more">
           <summary data-i18n="detail.moreData">More about the data</summary>
-          <p class="detail-card__source" data-i18n="detail.treeSource">Vegetation: Sentinel-2 NDVI, summer 2026 · Land use: Copernicus Urban Atlas 2021 · Tree cover: Copernicus 10 m · Sealed ground: Copernicus Imperviousness 10 m (2024). Walking distances along streets (OpenStreetMap). Surface temperature: Landsat, summer 2026 (30 m).</p>
+          <p class="detail-card__source" data-i18n="detail.treeSource">Vegetation: Sentinel-2 NDVI, summer 2026 · Land
+            use: Copernicus Urban Atlas 2021 · Tree cover: Copernicus 10 m · Sealed ground: Copernicus Imperviousness 10
+            m (2024). Walking distances along streets (OpenStreetMap). Surface temperature: Landsat, summer 2026 (30 m).
+          </p>
         </details>
       </article>
 
@@ -405,25 +433,25 @@
         </button>
 
         <div class="map-tools__buttons">
-          <button class="map-btn" id="btn-home" type="button" aria-label="Back to the whole city" title="Back to the whole city"
-                  data-i18n-attr="aria-label:btn.home,title:btn.home">
+          <button class="map-btn" id="btn-home" type="button" aria-label="Back to the whole city"
+            title="Back to the whole city" data-i18n-attr="aria-label:btn.home,title:btn.home">
             <img src="assets/icons/home.svg" width="16" height="16" alt="">
           </button>
           <button class="map-btn" id="btn-locate" type="button" aria-label="Show my location"
-                  data-i18n-attr="aria-label:btn.locate,title:btn.locate">
+            data-i18n-attr="aria-label:btn.locate,title:btn.locate">
             <img src="assets/icons/my-location.svg" width="16" height="16" alt="">
           </button>
           <button class="map-btn" id="btn-basemap" type="button" aria-label="Change basemap"
-                  data-i18n-attr="aria-label:btn.basemap,title:btn.basemap">
+            data-i18n-attr="aria-label:btn.basemap,title:btn.basemap">
             <img src="assets/icons/map.svg" width="16" height="16" alt="">
           </button>
           <div class="zoom-group">
             <button class="map-btn" id="btn-zoom-in" type="button" aria-label="Zoom in"
-                    data-i18n-attr="aria-label:btn.zoomIn,title:btn.zoomIn">
+              data-i18n-attr="aria-label:btn.zoomIn,title:btn.zoomIn">
               <img src="assets/icons/zoom-in.svg" width="16" height="16" alt="">
             </button>
             <button class="map-btn" id="btn-zoom-out" type="button" aria-label="Zoom out"
-                    data-i18n-attr="aria-label:btn.zoomOut,title:btn.zoomOut">
+              data-i18n-attr="aria-label:btn.zoomOut,title:btn.zoomOut">
               <img src="assets/icons/zoom-out.svg" width="16" height="16" alt="">
             </button>
           </div>
@@ -445,15 +473,15 @@
         </div>
         <div class="ask-ai-panel__actions">
           <!-- Shown once there are messages; ask-ai.js clears the thread -->
-          <button class="ask-ai-panel__new" id="ask-ai-new" type="button" hidden
-                  aria-label="New chat" data-i18n-attr="aria-label:askai.newChat,title:askai.newChat">
+          <button class="ask-ai-panel__new" id="ask-ai-new" type="button" hidden aria-label="New chat"
+            data-i18n-attr="aria-label:askai.newChat,title:askai.newChat">
             <img src="assets/icons/reload.svg" width="14" height="14" alt="">
             <span data-i18n="askai.newChat">New chat</span>
           </button>
-        <button class="ask-ai-panel__close" id="ask-ai-close" type="button" aria-label="Close"
-                data-i18n-attr="aria-label:askai.close,title:askai.close">
-          <img src="assets/icons/close.svg" width="14.7692" height="14.7692" alt="">
-        </button>
+          <button class="ask-ai-panel__close" id="ask-ai-close" type="button" aria-label="Close"
+            data-i18n-attr="aria-label:askai.close,title:askai.close">
+            <img src="assets/icons/close.svg" width="14.7692" height="14.7692" alt="">
+          </button>
         </div>
       </header>
 
@@ -465,20 +493,29 @@
               <span data-i18n="askai.greeting">Hi there,</span>
               <strong data-i18n="askai.question">How can I help?</strong>
             </p>
-            <p class="ask-ai-panel__desc" data-i18n="askai.intro">I can help you understand your map, compare neighbourhoods, and find where green improvements matter most.</p>
+            <p class="ask-ai-panel__desc" data-i18n="askai.intro">I can help you understand your map, compare
+              neighbourhoods, and find where green improvements matter most.</p>
           </div>
         </div>
 
         <ul class="ask-ai-panel__suggestions" aria-label="Suggested questions"
-            data-i18n-attr="aria-label:askai.suggestions">
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest1">Where is green infrastructure needed most?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest2">Where are hot areas with many older residents?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest3">Where are the warmest nights?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest4">Where can we build green improvements quickly?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest5">Which neighbourhoods are far from a park?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest6">Why is this area ranked so high?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest7">Which public buildings in hot areas could get green roofs?</button></li>
-          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest8">Where are the hottest surfaces in the city?</button></li>
+          data-i18n-attr="aria-label:askai.suggestions">
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest1">Where is green infrastructure needed
+              most?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest2">Where are hot areas with many older
+              residents?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest3">Where are the warmest
+              nights?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest4">Where can we build green improvements
+              quickly?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest5">Which neighbourhoods are far from a
+              park?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest6">Why is this area ranked so
+              high?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest7">Which public buildings in hot areas
+              could get green roofs?</button></li>
+          <li><button class="ask-ai-chip" type="button" data-i18n="askai.suggest8">Where are the hottest surfaces in the
+              city?</button></li>
         </ul>
 
         <!-- Questions and answers, filled by ask-ai.js -->
@@ -488,11 +525,10 @@
       <form class="ask-ai-panel__form" id="ask-ai-form">
         <div class="ask-ai-input">
           <label class="visually-hidden" for="ask-ai-input" data-i18n="askai.label">Ask about the map</label>
-          <textarea id="ask-ai-input" rows="2"
-                    placeholder="Ask anything about green space..."
-                    data-i18n-attr="placeholder:askai.placeholder"></textarea>
-          <button class="ask-ai-input__send" id="ask-ai-send" type="submit" disabled
-                  aria-label="Send" data-i18n-attr="aria-label:askai.send,title:askai.send">
+          <textarea id="ask-ai-input" rows="2" placeholder="Ask anything about green space..."
+            data-i18n-attr="placeholder:askai.placeholder"></textarea>
+          <button class="ask-ai-input__send" id="ask-ai-send" type="submit" disabled aria-label="Send"
+            data-i18n-attr="aria-label:askai.send,title:askai.send">
             <img src="assets/icons/paper-plane.svg" width="14" height="14" alt="">
           </button>
         </div>
@@ -507,13 +543,13 @@
   <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
     <div class="about-dialog__head">
       <h2 class="about-dialog__title" id="about-title" data-i18n="intro.about">About this tool</h2>
-      <a class="about-dialog__github" href="https://github.com/vickystickz/more-green-moravia" target="_blank" rel="noopener"
-         title="Source code on GitHub" data-i18n-attr="title:about.github">
+      <a class="about-dialog__github" href="https://github.com/vickystickz/more-green-moravia" target="_blank"
+        rel="noopener" title="Source code on GitHub" data-i18n-attr="title:about.github">
         <img src="assets/icons/github.svg" width="16" height="16" alt="">
         <span data-i18n="about.githubShort">Source code</span>
       </a>
       <button class="about-dialog__close" id="about-close" type="button" aria-label="Close"
-              data-i18n-attr="aria-label:about.close,title:about.close">
+        data-i18n-attr="aria-label:about.close,title:about.close">
         <img src="assets/icons/close.svg" width="14" height="14" alt="">
       </button>
     </div>
@@ -525,4 +561,5 @@
   <!-- Our app (ES module, needs a local server to run) -->
   <script type="module" src="js/main.js"></script>
 </body>
+
 </html>

@@ -9,3 +9,5 @@ frontend/js/env.js
 # Language pages, made by the deploy workflow (never commit)
 /frontend/en/
 /frontend/cz/
+
+submission/*.zip
