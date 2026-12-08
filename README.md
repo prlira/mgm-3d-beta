@@ -21,7 +21,7 @@ More Green, Moravia is an interactive map for residents, planners and the city o
 - **Vulnerable groups**: older residents, young children, schools, kindergartens and doctors
 - **Lack of green**: little vegetation or tree cover, a lot of sealed ground, a long walk to a park
 
-You choose how much each factor matters, and the map, the ranking and the detail card update straight away. An **Ask AI** assistant answers questions about the index ("Where are the warmest nights?", "Which roofs could be greened?") and draws its answers on the map.
+You choose how much each factor matters, and the map, the ranking and the detail card update straight away. The map is in **3D on MapTiler**: priority columns for the whole city, and the real buildings, coloured by their area's score, when you click a place (see [3D view](#3d-view-maptiler)). An **Ask AI** assistant answers questions about the index ("Where are the warmest nights?", "Which roofs could be greened?") and draws its answers on the map.
 
 Built by **Team deCoDE** (Victor, Pamela and Redoy) for the [UPOL Hackathon 2026](https://hackathon.upol.cz/en/), topic *Smart City in Data: Assessing Quality of Life in Olomouc's Micro-zones Using Sensor Data*.
 
@@ -31,7 +31,8 @@ Built by **Team deCoDE** (Victor, Pamela and Redoy) for the [UPOL Hackathon 2026
 
 | What | Link |
 | --- | --- |
-| Web app (GitHub Pages) | [vickystickz.github.io/more-green-moravia](https://vickystickz.github.io/more-green-moravia/) |
+| Web app, 3D MapTiler version (GitHub Pages) | [prlira.github.io/mgm-3d-beta](https://prlira.github.io/mgm-3d-beta/) |
+| Web app, original 2D version | [vickystickz.github.io/more-green-moravia](https://vickystickz.github.io/more-green-moravia/) |
 | Backend API (Render) | [more-green-moravia-1.onrender.com/docs](https://more-green-moravia-1.onrender.com/docs#/) |
 | Presentation | [PRESENTATION_URL](https://canva.link/tnht7nbasr9xogi) |
 | UI design (Figma) | [Hackathon UI mock-up](https://www.figma.com/design/jNJfXOIdk42ymHcyNrZgzg/Hackathon-UI) |
@@ -46,6 +47,24 @@ The backend runs on Render's free plan, so the first Ask AI request after a quie
 2. **Pipeline.** A Jupyter notebook moves every dataset onto the same H3 hexagon grid, turns each indicator into a 0–1 score and combines them with the INFORM formula.
 3. **Publish.** The notebook's GeoJSON export is copied to the frontend and the backend, so both show the same numbers.
 4. **Portal.** The website re-weights the score in the browser as you move the sliders. Ask AI answers questions from the same data.
+
+## 3D view (MapTiler)
+
+The map runs on **MapTiler Cloud**: the Dataviz Light basemap, Terrain-RGB v2 for 3D terrain and hillshade, and Satellite v2 for the photo basemap. It has two levels, and in each one height means only one thing:
+
+| | What you see | How it is made |
+| --- | --- | --- |
+| **City overview** (default) | Every hexagon where people live or work is a **3D column**. Height = priority class (the same 5 classes as the legend, 50 m per class). Colour = the layer chosen in *Map layers*, so with *Surface temperature* the map shows how urgent (height) and why (colour). Small trees mark the 5 highest-priority places. | MapLibre style spec: a `fill-extrusion` layer with a `step` expression on feature state, a `filter` on residents and day-time people, and a `case` for the selected hexagon. The trees are a glTF model. |
+| **Click a place** | The map flies in, the columns sink into the ground, and the hexagons become a light tint. The **buildings rise in 3D**, each painted in its hexagon's colour. Presets, sliders and *Map layers* recolour them live. | One **glTF** model of all ~22,000 buildings (`frontend/assets/models/olomouc_buildings.glb`), with one node per H3 hexagon named by its `h3_index`. The app looks up each node's hexagon and paints it. three.js draws it in a MapLibre custom layer that shares the map's camera and terrain. |
+
+Each building takes its hexagon's colour rather than a score of its own, because the data is measured per hexagon (about 75 m). Building heights come from OpenStreetMap levels where known (about 56 %, 3.2 m per level), and otherwise from typical heights by building type. To rebuild the model after new building data:
+
+```sh
+cd backend
+uv run --with h3 --with mapbox-earcut python scripts/buildings_to_glb.py
+```
+
+Without a MapTiler key the app still works, on the keyless OpenFreeMap basemap and with no terrain.
 
 ## Repository layout
 
@@ -113,15 +132,15 @@ All area and distance work is done in S-JTSK / Krovak East North (EPSG:5514).
 
 ## Frontend
 
-The site in [frontend/](frontend/) is plain HTML, CSS and ES modules with MapLibre, in English and Czech. It reads the notebook export from `frontend/data/` (`olomouc_gi_h3_r10.geojson` and its metadata; paths in `DATA_PATHS` in `frontend/js/config.js`).
+The site in [frontend/](frontend/) is plain HTML, CSS and ES modules with MapLibre GL JS, MapTiler Cloud and three.js (for the glTF models), in English and Czech. It reads the notebook export from `frontend/data/` (`olomouc_gi_h3_r10.geojson` and its metadata; paths in `DATA_PATHS` in `frontend/js/config.js`).
 
 ```sh
 cd frontend
-cp js/env.example.js js/env.js   # set MAPY_API_KEY (search) and AGENT_API_URL (Ask AI)
+cp js/env.example.js js/env.js   # set MAPTILER_API_KEY (basemap, terrain), MAPY_API_KEY (search) and AGENT_API_URL (Ask AI)
 python3 -m http.server 5500      # open http://localhost:5500
 ```
 
-Every push to `main` deploys the site to GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)). The workflow writes `env.js` from the repository secret `MAPY_API_KEY` and the variable `AGENT_API_URL`, and builds the `/en/` and `/cz/` language pages.
+Every push to `main` deploys the site to GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)). The workflow writes `env.js` from the secrets `MAPTILER_API_KEY` and `MAPY_API_KEY` and the variable `AGENT_API_URL`, and builds the `/en/` and `/cz/` language pages. `env.js` is gitignored, so keys are never committed. Get a MapTiler key at [cloud.maptiler.com](https://cloud.maptiler.com/account/keys/) and limit it to your site's address under *Allowed HTTP origins*.
 
 ## Backend
 
@@ -155,6 +174,7 @@ After a new notebook run:
 | Green | Sentinel-2 NDVI (summer 2026) · Copernicus Tree Cover Density (10 m) · Copernicus Imperviousness (10 m, 2024) · Copernicus Urban Atlas 2021 · OpenStreetMap streets |
 | Space to build | Brownfields · vacant land · parking · public buildings · cycle paths |
 | Validation | Residents' summer heat map (2,091 places, 2020) · ČÚZK orthophoto |
-| Map | OpenFreeMap · ČÚZK orthophoto · Mapy.com search |
+| Map | MapTiler (Dataviz basemap, Terrain-RGB, Satellite) · OpenFreeMap and ČÚZK orthophoto as keyless fallbacks · Mapy.com search |
+| 3D buildings | Building footprints with OpenStreetMap levels, turned into glTF by `backend/scripts/buildings_to_glb.py` |
 
 **Limits.** People and vulnerable groups are counted per microzone (about 200 m), so neighbouring 75 m hexagons share those values. A much finer resolution of the population can improve the results too. To identify the buildings to prioritize the most, we also need the building ownership, like whether private individuals, companies, or the government own it. The score shows where green would help most; it is not a design or a cost plan. Green roof costs are rough estimates from published price ranges.
