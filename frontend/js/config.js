@@ -74,6 +74,13 @@ export const DETAIL_3D = {
   origin: [17.2509, 49.5938],                    // the model's (0, 0), same as in that script
 };
 
+// Existing green: a glTF tree on every hexagon whose tree cover
+// (Copernicus Tree Cover Density) is at least this share.
+export const TREES_3D = {
+  minTreeCover: 30, // %, ~150 hexagons
+  model: 'assets/models/tree.glb',
+};
+
 export const MAP_CONFIG = {
   // Basemap style (vector tiles): MapTiler Dataviz Light with a key,
   // otherwise OpenFreeMap Positron (free, no key). Both are light
@@ -87,13 +94,14 @@ export const MAP_CONFIG = {
   minZoom: 11,  // furthest out: the whole city fits in view
   maxZoom: 18,  // street level is the most detail we need
 
-  // Users cannot pan outside this box. It is the Olomouc city
-  // boundary (approx. 17.17–17.37 E, 49.53–49.67 N) plus a small
-  // margin so the edge districts are not stuck at the screen edge.
+  // Users cannot pan outside this box: the Olomouc city boundary
+  // (approx. 17.17–17.37 E, 49.53–49.67 N) plus a wide margin.
+  // In a tilted view the screen reaches far towards the horizon,
+  // and a tight box would stop panning in that direction.
   // Format: [[west, south], [east, north]] in [lng, lat].
   maxBounds: [
-    [17.13, 49.51],
-    [17.41, 49.69],
+    [16.95, 49.42],
+    [17.60, 49.80],
   ],
 };
 
@@ -141,8 +149,8 @@ export const SEARCH_CONFIG = {
   ],
 
   // Rank results inside Olomouc first. Format: minLon,minLat,maxLon,maxLat
-  // (same box as MAP_CONFIG.maxBounds). Results outside it are
-  // also removed in geocode.js, because the map cannot go there.
+  // (the city plus a small margin). Results outside it are
+  // also removed in geocode.js.
   bbox: [17.13, 49.51, 17.41, 49.69],
 };
 

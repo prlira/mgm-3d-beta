@@ -54,7 +54,7 @@ The map runs on **MapTiler Cloud**: the Dataviz Light basemap, Terrain-RGB v2 fo
 
 | | What you see | How it is made |
 | --- | --- | --- |
-| **City overview** (default) | Every hexagon where people live or work is a **3D column**. Height = priority class (the same 5 classes as the legend, 50 m per class). Colour = the layer chosen in *Map layers*, so with *Surface temperature* the map shows how urgent (height) and why (colour). Small trees mark the 5 highest-priority places. | MapLibre style spec: a `fill-extrusion` layer with a `step` expression on feature state, a `filter` on residents and day-time people, and a `case` for the selected hexagon. The trees are a glTF model. |
+| **City overview** (default) | Every hexagon where people live or work is a **3D column**. Height = priority class (the same 5 classes as the legend, 50 m per class). Colour = the layer chosen in *Map layers*, so with *Surface temperature* the map shows how urgent (height) and why (colour). Trees mark the green the city already has (hexagons with 30 %+ tree cover, *Existing tree cover* in Map layers). | MapLibre style spec: a `fill-extrusion` layer with a `step` expression on feature state, a `filter` on residents and day-time people, and a `case` for the selected hexagon. The trees are one glTF model drawn with three.js instancing. |
 | **Click a place** | The map flies in, the columns sink into the ground, and the hexagons become a light tint. The **buildings rise in 3D**, each painted in its hexagon's colour. Presets, sliders and *Map layers* recolour them live. | One **glTF** model of all ~22,000 buildings (`frontend/assets/models/olomouc_buildings.glb`), with one node per H3 hexagon named by its `h3_index`. The app looks up each node's hexagon and paints it. three.js draws it in a MapLibre custom layer that shares the map's camera and terrain. |
 
 Each building takes its hexagon's colour rather than a score of its own, because the data is measured per hexagon (about 75 m). Building heights come from OpenStreetMap levels where known (about 56 %, 3.2 m per level), and otherwise from typical heights by building type. To rebuild the model after new building data:
@@ -64,7 +64,7 @@ cd backend
 uv run --with h3 --with mapbox-earcut python scripts/buildings_to_glb.py
 ```
 
-Without a MapTiler key the app still works, on the keyless OpenFreeMap basemap and with no terrain.
+A green hint in the sidebar tells people what the current zoom shows and how to turn and tilt the map (right-drag, or Ctrl + drag). Without a MapTiler key the app still works, on the keyless OpenFreeMap basemap and with no terrain.
 
 ## Repository layout
 

@@ -56,14 +56,6 @@ const peopleFilter = ['>',
   ['+', ['coalesce', ['get', 'raw_residents'], 0], ['coalesce', ['get', 'raw_day_people'], 0]],
   0];
 
-// Height of one hex's column in metres (same rule as the
-// expression above), for things placed on top of it.
-export function columnHeightOf(hex) {
-  if (!hasPeople(hex.props) || typeof hex.score !== 'number') return 0;
-  const i = SCORE_CLASSES.findLastIndex((c) => hex.score >= c.from);
-  return COLUMNS_3D.heights[Math.max(i, 0)];
-}
-
 // In the detail view the hexes become a light tint, so the coloured
 // buildings stand out against them.
 const fillOpacity = (opacity) => ['interpolate', ['linear'], ['zoom'],
