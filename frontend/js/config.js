@@ -34,13 +34,56 @@ export const RES = RES_SETTINGS[DATA_RES];
 // -------------------------------------------------------------
 // Map settings
 // -------------------------------------------------------------
+// -------------------------------------------------------------
+// MapTiler Cloud: basemap style and 3D terrain.
+// The key comes from js/env.js (not committed). Without a key the
+// map falls back to the keyless OpenFreeMap Positron, flat.
+// -------------------------------------------------------------
+const MAPTILER_KEY = String(env.MAPTILER_API_KEY || '').startsWith('PASTE')
+  ? '' : String(env.MAPTILER_API_KEY || '');
+
+export const MAPTILER = {
+  key: MAPTILER_KEY,
+  // Dataviz Light: MapTiler's muted style made for thematic data,
+  // so the basemap supports our colours instead of competing.
+  style: `https://api.maptiler.com/maps/dataviz-light/style.json?key=${MAPTILER_KEY}`,
+  // Terrain-RGB v2: elevation encoded in RGB tiles (MapLibre "raster-dem").
+  terrain: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${MAPTILER_KEY}`,
+  // Olomouc is flat (Haná plain ~220 m, Svatý Kopeček ~380 m), so a
+  // mild exaggeration makes the relief readable without distorting it.
+  terrainExaggeration: 1.5,
+};
+
+// The 3D priority columns (map/layers.js).
+export const COLUMNS_3D = {
+  // One height per colour class of SCORE_CLASSES (0–20 … 80–100):
+  // the class number × 50 m (a 200 m top column is about one and a half hexagons tall). Same classes, same breaks as the
+  // colours, so height and colour always tell the same story.
+  heights: [3, 50, 100, 150, 200],
+  opacity: 0.9,
+};
+
+// Zoomed-in detail view: hexes go flat and the buildings appear in
+// 3D (a glTF model), each painted in its hexagon's colour.
+export const DETAIL_3D = {
+  zoom: 15,        // from this zoom on: buildings instead of columns
+  flyZoom: 16.5,   // a click on a hexagon flies here
+  pitch: 60,
+  radius: 1200,    // metres around the map centre with buildings shown
+  model: 'assets/models/olomouc_buildings.glb', // made by backend/scripts/buildings_to_glb.py
+  origin: [17.2509, 49.5938],                    // the model's (0, 0), same as in that script
+};
+
 export const MAP_CONFIG = {
-  // Basemap style (vector tiles). OpenFreeMap Positron is free,
-  // needs no API key, and its light grey look keeps our data
-  // layers the main focus of the map.
-  style: 'https://tiles.openfreemap.org/styles/positron',
+  // Basemap style (vector tiles): MapTiler Dataviz Light with a key,
+  // otherwise OpenFreeMap Positron (free, no key). Both are light
+  // grey, so our data layers stay the main focus of the map.
+  style: MAPTILER_KEY ? MAPTILER.style : 'https://tiles.openfreemap.org/styles/positron',
   center: [17.2509, 49.5938], // Olomouc city centre
   zoom: 12.5,   // starting zoom: the whole city is visible
+  pitch: 55,    // tilted view, so the 3D columns read as heights
+  bearing: -20, // looking north-north-east, towards Svatý Kopeček
+  maxPitch: 70, // steeper hides the street grid behind the columns
   minZoom: 11,  // furthest out: the whole city fits in view
   maxZoom: 18,  // street level is the most detail we need
 
@@ -63,7 +106,12 @@ export const MAP_CONFIG = {
 // Capabilities: https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/WMTS
 // -------------------------------------------------------------
 export const BASEMAP_CONFIG = {
-  ortho: {
+  // With a MapTiler key: MapTiler Satellite; otherwise ČÚZK.
+  ortho: MAPTILER_KEY ? {
+    tiles: `https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`,
+    maxzoom: 20,
+    attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a>',
+  } : {
     tiles: 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/WMTS/tile/1.0.0/ORTOFOTO_WM/default/GoogleMapsCompatible/{z}/{y}/{x}',
     maxzoom: 19, // the map stops at 18, so this is always sharp
     attribution: '© <a href="https://www.cuzk.gov.cz" target="_blank" rel="noopener">ČÚZK</a>',

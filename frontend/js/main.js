@@ -18,6 +18,8 @@ import {
   setVacantVisible, setPublicVisible,
   setHexOpacity,
 } from './map/layers.js';
+import { addTreeLayer, updateTrees } from './map/trees-gltf.js';
+import { addBuildingsLayer } from './map/buildings-gltf.js';
 import { initSearch } from './ui/search.js';
 import { loadHexes, loadMetadata, loadBoundaries } from './data/fetch-data.js';
 import { paramsFromMetadata, dimensions, shownScore, selfTest } from './scoring/score.js';
@@ -32,7 +34,7 @@ import { initLayerPanel } from './ui/layer-panel.js';
 import { initAskAi } from './ui/ask-ai.js';
 import { showLoader, hideLoader, showLoaderError } from './ui/loader.js';
 import { initI18n, initLangSwitch, onLangChange, t, percent } from './ui/i18n.js';
-import { MAP_LAYERS } from './config.js';
+import { MAP_LAYERS, DETAIL_3D } from './config.js';
 import { state } from './state.js';
 
 let map = null;
@@ -73,7 +75,10 @@ function refresh() {
   for (const h of state.hexes) {
     h.score = shownScore(h.dims, state.weights, state.onlyBuildable);
   }
-  if (map) updateHexValues(map, state.hexes);
+  if (map) {
+    updateHexValues(map, state.hexes);
+    updateTrees(map, state.hexes);
+  }
   renderRanking(state.hexes, state.selectedHex, (id) => selectHex(id, true));
   renderDetail(findHex(state.selectedHex), {
     onlyBuildable: state.onlyBuildable,
@@ -87,7 +92,15 @@ function selectHex(id, fly = false) {
   if (map) {
     highlightHex(map, id);
     const hex = findHex(id);
-    if (fly && hex) map.flyTo({ center: hex.center, zoom: Math.max(map.getZoom(), 15) });
+    // Fly in to the detail view: the hexes go flat and the 3D
+    // buildings appear, painted in their hexagon's colour.
+    if (fly && hex) {
+      map.flyTo({
+        center: hex.center,
+        zoom: Math.max(map.getZoom(), DETAIL_3D.flyZoom),
+        pitch: DETAIL_3D.pitch,
+      });
+    }
   }
   refresh();
 }
@@ -231,7 +244,9 @@ async function init() {
         }));
 
       selfTest(state.hexes);
-      addHexLayer(map, hexes, (id) => selectHex(id));
+      addHexLayer(map, hexes, (id) => selectHex(id, true)); // a click zooms in
+      addTreeLayer(map);      // glTF trees on the top 5 columns (overview)
+      addBuildingsLayer(map); // glTF buildings, coloured by hexagon (detail view)
     }
 
     // Building layer: as the "Building" eye says (off at the start).

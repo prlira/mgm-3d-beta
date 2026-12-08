@@ -41,6 +41,9 @@ jobs:
       - name: Create frontend/js/env.js from the secret
         env:
           MAPY_API_KEY: ${{ secrets.MAPY_API_KEY }}
+          # MapTiler Cloud key (basemap + 3D terrain). Without it the
+          # site falls back to the flat keyless basemap.
+          MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
           # Repository variable (not a secret): public URL of the backend
           AGENT_API_URL: ${{ vars.AGENT_API_URL }}
         run: |
@@ -52,6 +55,7 @@ jobs:
           fi
           {
             printf "export const MAPY_API_KEY = '%s';\n" "$MAPY_API_KEY"
+            printf "export const MAPTILER_API_KEY = '%s';\n" "$MAPTILER_API_KEY"
             printf "export const AGENT_API_URL = '%s';\n" "$AGENT_API_URL"
           } > frontend/js/env.js
 
