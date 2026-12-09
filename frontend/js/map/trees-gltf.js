@@ -1,49 +1,110 @@
 // =============================================================
 // map/trees-gltf.js
-// A glTF tree on top of the 5 highest-priority columns: a 3D
-// pictogram that says "start planting here". It moves when the
-// sliders change the ranking.
+// "Existing tree cover": a glTF tree on every hexagon where trees
+// already cover at least TREES_3D.minTreeCover % of the ground
+// (Copernicus Tree Cover Density). It marks the green the city
+// already has, next to the need shown by the colours. It has its
+// own row and eye in the Map layers panel.
 //
-// MapLibre has no built-in glTF layer, so this is a "custom" layer
-// that lets three.js draw into the map's own WebGL canvas, with
-// the map's camera (the pattern from the MapLibre "3D model"
-// examples). The model is assets/models/tree.glb (made for this
-// app, metres, Y up).
+// One model (assets/models/tree.glb, made for this app, metres,
+// Y up) is drawn a few hundred times with three.js instancing, inside a
+// MapLibre "custom" layer that shares the map's camera.
 // =============================================================
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { columnHeightOf, hasPeople } from './layers.js';
-import { DETAIL_3D } from '../config.js';
+import { DETAIL_3D, TREES_3D } from '../config.js';
+import { hasPeople } from './layers.js';
 
-const ID = 'priority-trees';
-const MODEL_URL = 'assets/models/tree.glb';
-const HOW_MANY = 5;  // same as the top of the ranking list
-const SIZE = 3;      // the model is ~32 m; ×3 ≈ 100 m: a symbol, not to scale
+const ID = 'existing-trees';
 
-let spots = []; // [{ lngLat: [lng, lat], height: metres }]
+let visible = true;  // the eye in the Map layers panel
+let spots = [];      // [{ lngLat, x, z, hasColumn, ground }]
+let meshes = [];     // one InstancedMesh per part of the model (trunk, crown)
+let mapRef = null;
+
+// Same placement as the buildings model: metres around DETAIL_3D.origin.
+const origin = maplibregl.MercatorCoordinate.fromLngLat(DETAIL_3D.origin, 0);
+const metre = origin.meterInMercatorCoordinateUnits();
+const placeModel = new THREE.Matrix4()
+  .makeTranslation(origin.x, origin.y, origin.z)
+  .scale(new THREE.Vector3(metre, -metre, metre))   // x east, y up, z south
+  .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+
+// Tree size: real size (~32 m) close up, drawn larger when zoomed
+// out so it still reads as a symbol (×1.6 per zoom level, max ×3).
+function sizeAt(zoom) {
+  return Math.min(3, Math.max(1, 1.6 ** (DETAIL_3D.zoom + 1 - zoom)));
+}
+
+// Write one matrix per tree. In the overview: only the centre tree,
+// and none on hexes with a priority column (it would stand inside it).
+function placeTrees() {
+  if (!meshes.length || !mapRef) return;
+  const zoom = mapRef.getZoom();
+  const detail = zoom >= DETAIL_3D.zoom - 0.7;
+  const s = sizeAt(zoom);
+  const m = new THREE.Matrix4();
+  spots.forEach((t, i) => {
+    t.ground = mapRef.queryTerrainElevation?.(t.lngLat) || 0;
+    const show = detail || (t.primary && !t.hasColumn);
+    m.makeTranslation(t.x, t.ground, t.z).scale(new THREE.Vector3(s, s, s).multiplyScalar(show ? 1 : 0));
+    meshes.forEach((mesh) => mesh.setMatrixAt(i, m));
+  });
+  meshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+  mapRef.triggerRepaint();
+}
 
 /** Add the tree layer (call once, after the hexagon layers). */
-export function addTreeLayer(map) {
+export function addTreeLayer(map, hexes) {
+  mapRef = map;
+  // Close up, each hexagon gets a small grove: one tree per ~15 %
+  // of tree cover (2–6), spread around its centre in a fixed pattern.
+  // Zoomed out only the centre tree is drawn, as a symbol.
+  spots = hexes
+    .filter((h) => (h.props.raw_tree_cover ?? 0) >= TREES_3D.minTreeCover)
+    .flatMap((h) => {
+      const c = maplibregl.MercatorCoordinate.fromLngLat(h.center);
+      const x = (c.x - origin.x) / metre;
+      const z = (c.y - origin.y) / metre;
+      const n = Math.min(6, Math.max(2, Math.round(h.props.raw_tree_cover / 15)));
+      return Array.from({ length: n }, (_, i) => {
+        const angle = i * 2.4; // golden angle: an even, natural-looking spread
+        const r = i === 0 ? 0 : 12 + 6 * i;
+        const tx = x + r * Math.cos(angle);
+        const tz = z + r * Math.sin(angle);
+        return {
+          lngLat: new maplibregl.MercatorCoordinate(origin.x + tx * metre, origin.y + tz * metre).toLngLat(),
+          x: tx,
+          z: tz,
+          primary: i === 0,
+          hasColumn: hasPeople(h.props),
+        };
+      });
+    });
+
   map.addLayer({
     id: ID,
     type: 'custom',
-    renderingMode: '3d', // shares the depth buffer: columns can hide trees
+    renderingMode: '3d', // shares the depth buffer with columns and buildings
 
     onAdd(map, gl) {
-      this.map = map;
       this.camera = new THREE.Camera();
       this.scene = new THREE.Scene();
-      // Soft light from the north-west, like the map's own extrusions.
       this.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
       const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-      sun.position.set(-1, 2, -1);
+      sun.position.set(-1, 2, -1.2);
       this.scene.add(sun);
 
-      new GLTFLoader().load(MODEL_URL, (gltf) => {
-        this.model = gltf.scene;
-        this.scene.add(this.model);
-        map.triggerRepaint();
+      new GLTFLoader().load(TREES_3D.model, (gltf) => {
+        gltf.scene.traverse((node) => {
+          if (!node.isMesh) return;
+          const mesh = new THREE.InstancedMesh(node.geometry, node.material, spots.length);
+          mesh.frustumCulled = false; // instances are spread over the whole city
+          meshes.push(mesh);
+          this.scene.add(mesh);
+        });
+        placeTrees();
       }, undefined, (err) => console.warn('Tree model not loaded:', err));
 
       this.renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
@@ -51,32 +112,21 @@ export function addTreeLayer(map) {
     },
 
     render(gl, matrix) {
-      // Only on the overview: in the detail view the columns are gone.
-      if (!this.model || this.map.getZoom() >= DETAIL_3D.zoom - 0.7) return;
-      const projection = new THREE.Matrix4().fromArray(matrix);
-      for (const s of spots) {
-        // Stand on top of the column, which stands on the terrain.
-        const ground = this.map.queryTerrainElevation(s.lngLat) || 0;
-        const at = maplibregl.MercatorCoordinate.fromLngLat(s.lngLat, ground + s.height);
-        const scale = at.meterInMercatorCoordinateUnits() * SIZE;
-        const place = new THREE.Matrix4()
-          .makeTranslation(at.x, at.y, at.z)
-          .scale(new THREE.Vector3(scale, -scale, scale))
-          .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)); // glTF Y-up → map Z-up
-        this.camera.projectionMatrix = projection.clone().multiply(place);
-        this.renderer.resetState();
-        this.renderer.render(this.scene, this.camera);
-      }
+      if (!meshes.length || !visible) return;
+      this.camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(placeModel);
+      this.renderer.resetState();
+      this.renderer.render(this.scene, this.camera);
     },
   });
+
+  // Re-size and re-seat the trees after each move (zoom changes their
+  // size; terrain tiles may have loaded).
+  map.on('moveend', placeTrees);
+  map.on('zoom', () => { if (meshes.length) placeTrees(); });
 }
 
-/** Move the trees to the current top 5 (call after every rescore). */
-export function updateTrees(map, hexes) {
-  spots = hexes
-    .filter((h) => typeof h.score === 'number' && hasPeople(h.props))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, HOW_MANY)
-    .map((h) => ({ lngLat: h.center, height: columnHeightOf(h) }));
-  if (map.getLayer(ID)) map.triggerRepaint();
+/** Show or hide the trees (the eye in the Map layers panel). */
+export function setTreesVisible(map, on) {
+  visible = on;
+  map.triggerRepaint();
 }

@@ -45,11 +45,12 @@ function eyeButton(pressed) {
  *   onBuildings: (visible: boolean) => void,
  *   onVacant: (visible: boolean) => void,
  *   onPublic: (visible: boolean) => void,
+ *   onTrees: (visible: boolean) => void,
  *   onOpacity: (opacity: number) => void,  // 0–1
  * }} handlers
  * @returns {{ showBoundaryOption: () => void, hideAll: () => void, showDefault: () => void }}
  */
-export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, onPublic, onOpacity }) {
+export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, onPublic, onTrees, onOpacity }) {
   const currentSlot = document.getElementById('layer-current-row');
   const others = document.getElementById('layer-choice');
   const legend = document.getElementById('legend');
@@ -192,6 +193,7 @@ export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, o
   wireToggle('.eye-btn[data-layer="buildings"]', onBuildings);
   wireToggle('.eye-btn[data-layer="vacant"]', onVacant);
   wireToggle('.eye-btn[data-layer="public"]', onPublic);
+  wireToggle('.eye-btn[data-layer="trees"]', onTrees);
 
   return {
     showBoundaryOption() {

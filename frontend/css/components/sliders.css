@@ -195,3 +195,23 @@
 .switch__label {
   font-weight: var(--weight-medium);
 }
+
+/* Green hint under the toggle: how to use the 3D map. */
+.hint-3d {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-card);
+  background: var(--green-25);
+  color: var(--green-600);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: var(--weight-medium);
+}
+
+.hint-3d__icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}

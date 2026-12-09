@@ -168,5 +168,8 @@
   "askai.costRange": "Range ({c})",
   "askai.costPerM2": "{c}/m²",
   "askai.costRowSetup": "Set-up",
-  "askai.costRowUpkeep": "Upkeep a year"
+  "askai.costRowUpkeep": "Upkeep a year",
+  "layers.trees": "Existing tree cover (30 %+)",
+  "hint3d.overview": "Click an area or zoom in to see its buildings in 3D, coloured by their score. Right-drag (or Ctrl + drag) to turn and tilt the map.",
+  "hint3d.detail": "Buildings are coloured by their area's score. Zoom out to compare areas as columns. Right-drag (or Ctrl + drag) to turn and tilt."
 }

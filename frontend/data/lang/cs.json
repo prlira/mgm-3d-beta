@@ -170,5 +170,8 @@
   "askai.costRange": "Rozpětí ({c})",
   "askai.costPerM2": "{c}/m²",
   "askai.costRowSetup": "Založení",
-  "askai.costRowUpkeep": "Údržba ročně"
+  "askai.costRowUpkeep": "Údržba ročně",
+  "layers.trees": "Stávající stromy (pokryvnost 30 %+)",
+  "hint3d.overview": "Klikněte na oblast nebo přibližte mapu a uvidíte její budovy ve 3D, obarvené podle skóre. Pravým tlačítkem (nebo Ctrl + tažením) mapu otočíte a nakloníte.",
+  "hint3d.detail": "Budovy mají barvu podle skóre své oblasti. Oddalte mapu a porovnejte oblasti jako sloupce. Pravým tlačítkem (nebo Ctrl + tažením) mapu otočíte a nakloníte."
 }

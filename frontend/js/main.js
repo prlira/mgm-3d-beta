@@ -18,7 +18,7 @@ import {
   setVacantVisible, setPublicVisible,
   setHexOpacity,
 } from './map/layers.js';
-import { addTreeLayer, updateTrees } from './map/trees-gltf.js';
+import { addTreeLayer, setTreesVisible } from './map/trees-gltf.js';
 import { addBuildingsLayer } from './map/buildings-gltf.js';
 import { initSearch } from './ui/search.js';
 import { loadHexes, loadMetadata, loadBoundaries } from './data/fetch-data.js';
@@ -75,10 +75,7 @@ function refresh() {
   for (const h of state.hexes) {
     h.score = shownScore(h.dims, state.weights, state.onlyBuildable);
   }
-  if (map) {
-    updateHexValues(map, state.hexes);
-    updateTrees(map, state.hexes);
-  }
+  if (map) updateHexValues(map, state.hexes);
   renderRanking(state.hexes, state.selectedHex, (id) => selectHex(id, true));
   renderDetail(findHex(state.selectedHex), {
     onlyBuildable: state.onlyBuildable,
@@ -216,6 +213,7 @@ async function init() {
       onBuildings: (visible) => setBuildingsVisible(map, visible),
       onVacant: (visible) => setVacantVisible(map, visible),
       onPublic: (visible) => setPublicVisible(map, visible),
+      onTrees: (visible) => setTreesVisible(map, visible),
       onOpacity: (opacity) => setHexOpacity(map, opacity),
     });
 
@@ -245,8 +243,20 @@ async function init() {
 
       selfTest(state.hexes);
       addHexLayer(map, hexes, (id) => selectHex(id, true)); // a click zooms in
-      addTreeLayer(map);      // glTF trees on the top 5 columns (overview)
+      addTreeLayer(map, state.hexes); // glTF trees on existing tree cover
       addBuildingsLayer(map); // glTF buildings, coloured by hexagon (detail view)
+
+      // The green hint in the sidebar says what the current zoom shows.
+      const hint = document.getElementById('hint-3d-text');
+      const updateHint = () => {
+        const key = map.getZoom() >= DETAIL_3D.zoom ? 'hint3d.detail' : 'hint3d.overview';
+        if (hint.dataset.i18n !== key) {
+          hint.dataset.i18n = key;
+          hint.textContent = t(key);
+        }
+      };
+      map.on('zoomend', updateHint);
+      updateHint();
     }
 
     // Building layer: as the "Building" eye says (off at the start).

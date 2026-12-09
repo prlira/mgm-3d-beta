@@ -12,10 +12,13 @@
   flex-shrink: 0;
 }
 
-/* Logo shown at the design size (114 × 38.4). */
+/* Logo fills the width of the sidebar next to the language button. */
 .app-header__logo {
-  width: 114px;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
   height: auto;
+  margin-right: 12px;
 }
 
 /* Language button: grey pill with the language icon and code. */
