@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map style interview lab</title>
+<meta name="claude:search" content="An interactive practice lab for a map designer technical interview. Each exercise shows a broken MapLibre GL style layer on a live before and after map, with an editor to fix it, automatic checks, and coaching notes on how to explain the decision aloud. It also covers match, step, case and interpolate from scratch, where to start a style JSON, and how to write effective AI prompts for style work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top">
+  <b>Map style interview lab</b>
+  <nav aria-label="Sections">
+    <a href="#primer">match · step · case</a><a href="#exercises">Exercises</a><a href="#start">Where I start</a><a href="#ai">How I use Claude</a><a href="#mock">Mock interview</a>
+  </nav>
+</header>
+
+<div class="intro"><div class="wrap">
+  <h1>Fix the line, then say why</h1>
+  <p>Practice for the MapTiler map designer technical round. Every exercise is a real GL JS style layer with a problem in it. You see the broken version and the fix on two live maps, edit the JSON yourself, run the checks, then rehearse the explanation out loud.</p>
+  <div class="chips"><span>Design in code</span><span>Every zoom reads well</span><span>Type and labels</span><span>Icons, patterns, sprites</span><span>3D and symbolic realism</span><span>AI as a collaborator, not a generator</span></div>
+</div></div>
+
+<main class="wrap">
+
+<!-- ───────────── PRIMER ───────────── -->
+<section id="primer">
+  <h2>match, step, case, interpolate: which one and why</h2>
+  <p class="lead">All four are "pick an output" expressions. The only question is what kind of input you have and whether the output should jump or blend.</p>
+  <div class="decide">
+    <div><b>match</b>Input is a <b>category</b> ("motorway", "cafe"). A lookup table with a fallback.</div>
+    <div><b>step</b>Input is a <b>number</b>, output should <b>jump</b> at thresholds. Buckets, show/hide by zoom.</div>
+    <div><b>interpolate</b>Input is a <b>number</b>, output should <b>blend</b>. Widths, sizes, colour ramps, opacity.</div>
+    <div><b>case</b>Anything else: <b>conditions</b> in order, first true wins. Comparisons, several properties, hover/selected.</div>
+  </div>
+  <div class="ctrl">
+    <label>Road class <select id="pClass"><option>motorway</option><option selected>primary</option><option>secondary</option><option>tertiary</option><option>minor</option><option>service</option></select></label>
+    <label>Zoom <input type="range" id="pZoom" min="10" max="19" step="0.1" value="14.5"><output id="pZoomO">14.5</output></label>
+    <label>Building height (m) <input type="range" id="pH" min="0" max="100" step="1" value="12"><output id="pHO">12</output></label>
+    <label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="pSel" style="width:22px;height:22px"> Feature is selected</label>
+  </div>
+  <div class="cards" id="pCards"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Same zoom input, three curves <span class="res" id="pChartRes"></span></h3>
+    <svg id="chart" role="img" aria-label="Line width against zoom for step, linear and exponential interpolation"></svg>
+    <p>Step (orange) jumps at 13, 15 and 17: that is what "popping" looks like. Linear (blue) blends evenly. Exponential 1.5 (purple) stays thin at low zoom and grows fast as you zoom in, which matches how the ground grows. Drag the zoom slider to move the marker.</p>
+  </div>
+</section>
+
+<!-- ───────────── EXERCISES ───────────── -->
+<section id="exercises">
+  <h2>Exercises: what's wrong, what would you change?</h2>
+  <p class="lead">Read the ask, look at the left map, say what you see before touching code. Then edit the JSON, apply it, and run the checks. Both maps move together. Zoom with the scroll wheel; tilt with right-drag or Ctrl-drag.</p>
+  <div class="lab">
+    <nav class="list" id="exList" aria-label="Exercises"></nav>
+    <div>
+      <div class="ask"><small id="exGroup"></small><p id="exAsk"></p></div>
+      <div class="maps">
+        <div class="pane"><div class="tag"><span class="b">Before</span></div><div class="map" id="mapA"></div></div>
+        <div class="pane"><div class="tag"><span class="g" id="rightTag">After</span><span class="seg"><button id="vModel" aria-pressed="true">Model answer</button><button id="vMine" aria-pressed="false">My edit</button></span></div><div class="map" id="mapB"></div></div>
+      </div>
+      <div class="zinfo" id="zinfo"></div>
+      <div class="errs" id="errs" aria-live="polite"></div>
+      <div class="work">
+        <div>
+          <h3>The layer code</h3>
+          <textarea id="ed" spellcheck="false" aria-label="Style layer JSON"></textarea>
+          <div class="btns">
+            <button class="pri" id="bApply">Apply my edit</button>
+            <button id="bCheck">Check my edit</button>
+            <button id="bReset">Reset to broken</button>
+            <button id="bModel">Load model answer</button>
+            <button id="bCopy">Copy</button>
+          </div>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div>
+          <div class="tabs" role="tablist" id="tabs"></div>
+          <div class="tabbody" id="tabbody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── WHERE I START ───────────── -->
+<section id="start">
+  <h2>Where I start a style JSON, and where Claude comes in</h2>
+  <p class="lead">I build a style in drawing order, bottom to top, and I look at the map after every step. Click through the steps: the map and the code grow together.</p>
+  <div class="steps" id="steps"></div>
+  <div class="build">
+    <div><div class="map" id="mapC"></div><div class="note" id="stepNote"></div></div>
+    <div><pre id="stepCode"></pre></div>
+  </div>
+  <div class="split" style="margin-top:24px">
+    <div>
+      <h3>My setup, in the order I'd show it</h3>
+      <ol>
+        <li><b>A brief before code.</b> Who reads the map, on what screen, at which zooms, and what must win at each zoom. Three lines in the repo's README.</li>
+        <li><b>Tokens file.</b> The style spec has no variables, so the palette, widths and fonts live in one tokens object (top of <code>style.js</code> here). Layers reference tokens; a build step writes the final JSON.</li>
+        <li><b>The JSON in VS Code</b> with the style-spec JSON schema, next to a live page (like this one) that reloads on save. Maputnik when I want to inspect the tiles' fields or try a value fast.</li>
+        <li><b>Start from the schema, not a blank page.</b> With MapTiler tiles the source is the OpenMapTiles schema: <code>transportation</code>, <code>building</code>, <code>poi</code>, <code>water</code>… I read which <code>class</code> values exist before I write a single filter.</li>
+        <li><b>Zoom matrix.</b> The same three places at z6, 10, 13, 15, 17, side by side, after each change.</li>
+        <li><b>Validate</b> with <code>gl-style-validate</code> in CI, and diff the JSON in the pull request so reviewers see exactly what changed.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>The real-world starting point</h3>
+<pre id="realStart"><code>{
+  "version": 8,
+  "name": "Eri light",
+  "sources": {
+    "maptiler_planet": {
+      "type": "vector",
+      "url": "https://api.maptiler.com/tiles/v3/tiles.json?key={key}"
+    }
+  },
+  "glyphs": "https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key={key}",
+  "sprite": "./sprites/eri-light",
+  "layers": [
+    { "id": "background", "type": "background",
+      "paint": { "background-color": "#f3f1ec" } },
+    { "id": "water", "type": "fill",
+      "source": "maptiler_planet", "source-layer": "water",
+      "paint": { "fill-color": "#a9cbe6" } }
+  ]
+}</code></pre>
+      <p style="font-size:15px;color:var(--soft)">The only difference from this lab: real vector tiles need <code>"source-layer"</code> on every layer. The lab uses GeoJSON sources named after those layers, so the rest of the code is identical. The key is a placeholder and never goes in a public repo: it's injected at deploy time and limited to allowed origins.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── AI ───────────── -->
+<section id="ai">
+  <h2>How I use Claude: briefs, not wishes</h2>
+  <p class="lead">I write prompts the way I wrote press briefs: the reader and the decision first, the constraints next, and what proof I want back. Claude does the tedious and the checkable. I keep the design decisions and I look at every zoom myself.</p>
+  <div class="brief">
+    <div><b>Reader</b><span>Who looks at this map, on what, and why.</span></div>
+    <div><b>Scale</b><span>Which zooms, which place, what wins at each.</span></div>
+    <div><b>Data</b><span>Source layer, fields, real class values.</span></div>
+    <div><b>Decision</b><span>The one thing I want changed or judged.</span></div>
+    <div><b>Limits</b><span>What must not change. Diff only. Spec version.</span></div>
+    <div><b>Proof</b><span>Reasoning, trade-offs, and what I should look at.</span></div>
+  </div>
+  <div class="who">
+    <div><h4>Claude does</h4><ul><li>Boilerplate: the first skeleton, repetitive class tables.</li><li>Refactors I describe precisely (case → match, split a layer).</li><li>Audits across 100+ layers: "list every halo wider than 2 px".</li><li>Explaining a validator error, tracing what an expression returns.</li><li>Arguing the other side of my choice.</li><li>First drafts of PR descriptions and changelogs.</li></ul></div>
+    <div><h4>I do</h4><ul><li>The hierarchy: what appears, what drops out, what wins.</li><li>Colour, type and icon decisions, and their reasons.</li><li>Looking at the map at every zoom, on light and dark.</li><li>Checking the class values in the actual tiles.</li><li>Accepting or rejecting each suggestion, and saying why.</li><li>The final words that go to the team.</li></ul></div>
+  </div>
+
+  <h3 style="margin-top:26px">Example prompts, weak vs mine, with a critique</h3>
+  <div id="pairs"></div>
+
+  <div class="split" style="margin-top:26px">
+    <div>
+      <h3>Build a brief</h3>
+      <p style="font-size:15px;color:var(--soft)">Fill the six parts; the prompt on the right updates. Try it live in the interview: it shows the structure without reciting it.</p>
+      <div class="form">
+        <label>Reader <textarea id="fReader">Drivers and residents checking a city map on a phone, mostly at z13–16.</textarea></label>
+        <label>Scale <textarea id="fScale">z12–18 in a mid-size European city. At z13 the road skeleton must win; at z16 street names.</textarea></label>
+        <label>Data <textarea id="fData">OpenMapTiles "transportation" layer: class (motorway…minor, service, path), brunnel, layer.</textarea></label>
+        <label>Decision <textarea id="fDecision">Review my road casing order at junctions and bridges.</textarea></label>
+        <label>Limits <textarea id="fLimits">Don't change colours or widths. MapLibre GL JS v5 style spec. Reply with a diff of layer order only.</textarea></label>
+        <label>Proof <textarea id="fProof">Explain each move in one line, name one trade-off, and tell me which zoom and place to look at to confirm it.</textarea></label>
+      </div>
+    </div>
+    <div>
+      <h3>The prompt</h3>
+      <pre id="pout"></pre>
+      <div class="btns"><button id="bPCopy">Copy prompt</button></div>
+      <div class="note"><b>What makes it mine.</b> It opens with a person, not with code. It asks for one decision, not "improve this". It fences what must not move. It asks Claude to show its reasoning and a trade-off, so I can disagree with something specific. And it ends with what <i>I</i> will check on the map, because the model can't see the map.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── MOCK ───────────── -->
+<section id="mock">
+  <h2>Mock interview</h2>
+  <p class="lead">Get a random exercise with the answers hidden. You have three minutes: say what you see, what you'd change, and why. The coaching unlocks when time is up.</p>
+  <div class="mock">
+    <button class="pri" id="bMock">Give me a random exercise</button>
+    <span class="timer" id="timer" aria-live="off">3:00</span>
+    <button id="bStop">Stop and reveal</button>
+  </div>
+  <h3 style="margin-top:24px">Questions they may ask without code</h3>
+  <div class="qa" id="qa"></div>
+</section>
+
+<footer>Labtown is a made-up town; its data follows the OpenMapTiles schema that MapTiler's tiles use. Rendering: MapLibre GL JS 5 (bundled). Fonts: Noto Sans glyphs (bundled). No API key is used or needed on this page.</footer>
+</main>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="style.js"></script>
+<script src="exercises.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#fReader,#fScale,#fData,#fDecision,#fLimits,#fProof').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
