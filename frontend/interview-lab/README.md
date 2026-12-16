@@ -10,5 +10,5 @@ A practice page for a map designer technical interview. Open `index.html` throug
 - **How I use Claude**: the six-part brief (reader, scale, data, decision, limits, proof), weak vs strong prompts with critiques, a prompt builder.
 - **Mock interview**: random exercise, answers hidden, 3-minute timer.
 
-Everything is local: MapLibre GL JS 5.24.2 (`vendor/`, BSD-3 licence), Noto Sans glyphs (`fonts/`, OFL, from protomaps/basemaps-assets),
+Everything is local: MapLibre GL JS 5.24.2 (`vendor/`, BSD-3 licence), Noto Sans glyphs (embedded in `fonts.js`, OFL, from protomaps/basemaps-assets),
 and a made-up town (`data.js`) whose sources and fields follow the OpenMapTiles schema used by MapTiler tiles. No API key.

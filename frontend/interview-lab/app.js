@@ -7,15 +7,14 @@
   const at = ([x, y]) => [C[0] + x / 72150, C[1] + y / 111320];
 
   // ---------- glyphs: served from ./fonts through a custom protocol ----------
-  const here = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
   const fontCache = {};
   maplibregl.addProtocol('lab', async (params) => {
     const m = params.url.match(/fonts\/([^/]+)\/(\d+)-\d+\.pbf/);
     const stack = decodeURIComponent(m[1]).split(',')[0].trim();
     if (m[2] !== '0') return { data: new ArrayBuffer(0) };
     const file = { 'Noto Sans Medium': 'Noto_Sans_Medium', 'Noto Sans Italic': 'Noto_Sans_Italic' }[stack] || 'Noto_Sans_Regular';
-    fontCache[file] ||= fetch(here + 'fonts/' + file + '.pbf').then((r) => r.arrayBuffer());
-    return { data: (await fontCache[file]).slice(0) };
+    fontCache[file] ||= Uint8Array.from(atob(window.LAB_FONTS[file]), (ch) => ch.charCodeAt(0)).buffer;
+    return { data: fontCache[file].slice(0) };
   });
 
   // ---------- maps ----------
